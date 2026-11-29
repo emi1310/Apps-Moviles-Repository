@@ -168,6 +168,8 @@ interface RepositorioEstudia {
     // uri: el que devuelve el selector de archivos, como texto (así el
     // ViewModel no depende de android.net.Uri).
     suspend fun adjuntarArchivo(materiaId: Int, notaId: Int?, uri: String, categoria: CategoriaArchivo = CategoriaArchivo.OTROS): Boolean
+    // Un archivo ya bajado (de Classroom): se mueve a los archivos de la materia.
+    suspend fun guardarArchivoDescargado(materiaId: Int, archivo: java.io.File, nombre: String, tipoMime: String, categoria: CategoriaArchivo)
     suspend fun cambiarCategoriaArchivo(materiaId: Int, archivo: Archivo, categoria: CategoriaArchivo)
     suspend fun eliminarArchivo(materiaId: Int, archivo: Archivo)
     suspend fun restaurarArchivo(materiaId: Int, archivo: Archivo)

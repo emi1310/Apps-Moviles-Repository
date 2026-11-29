@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -123,5 +124,65 @@ private fun Flechita() {
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(16.dp)
         )
+    }
+}
+
+// Un acceso de la fila de íconos: nombre corto, ícono, color y qué abre.
+data class Acceso(val nombre: String, val icono: ImageVector, val color: Color, val alTocar: () -> Unit)
+
+// Fila de accesos compacta: un ícono de vidrio de color con el nombre abajo,
+// como los accesos de una app de banco. Si hay más que porFila, sigue en otra
+// fila; los lugares que sobran quedan vacíos para que todos midan lo mismo.
+@Composable
+fun FilaAccesos(accesos: List<Acceso>, modifier: Modifier = Modifier, porFila: Int = 4, tamano: Dp = 54.dp) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        accesos.chunked(porFila).forEach { fila ->
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                fila.forEach { AccesoIcono(it, tamano, Modifier.weight(1f)) }
+                repeat(porFila - fila.size) { Spacer(modifier = Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccesoIcono(acceso: Acceso, tamano: Dp, modifier: Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = acceso.alTocar)
+            .padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        IconoVidrio(acceso.icono, acceso.color, tamano)
+        Spacer(modifier = Modifier.height(6.dp))
+        TextoAjustable(
+            acceso.nombre,
+            MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            textAlign = TextAlign.Center,
+            minimo = 10.sp
+        )
+    }
+}
+
+// Ícono en un cuadrado de vidrio líquido teñido de su color: refracta el
+// fondo, se "hincha" al tocarlo y tiene un brillo arriba. Sin Android 13
+// queda el color translúcido con el borde de vidrio.
+@Composable
+fun IconoVidrio(icono: ImageVector, color: Color, tamano: Dp = 54.dp) {
+    val forma = RoundedCornerShape(tamano * 0.32f)
+    Box(
+        modifier = Modifier
+            .size(tamano)
+            .superficieVidrio(forma, color.copy(alpha = 0.72f))
+            .drawWithContent {
+                drawContent()
+                drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.24f), Color.Transparent), endY = size.height * 0.55f))
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icono, contentDescription = null, tint = Color.White, modifier = Modifier.size(tamano * 0.46f))
     }
 }

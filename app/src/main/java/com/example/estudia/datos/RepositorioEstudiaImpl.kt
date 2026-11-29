@@ -432,6 +432,21 @@ class RepositorioEstudiaImpl(
         return true
     }
 
+    override suspend fun guardarArchivoDescargado(materiaId: Int, archivo: java.io.File, nombre: String, tipoMime: String, categoria: CategoriaArchivo) {
+        val guardado = almacenamiento.guardarDescargado(archivo, nombre, tipoMime)
+        archivoDao.insertar(
+            Archivo(
+                id = 0,
+                nombre = guardado.nombre,
+                tipoMime = guardado.tipoMime,
+                ruta = guardado.ruta,
+                tamanoBytes = guardado.tamanoBytes,
+                fechaAgregado = LocalDate.now(),
+                categoria = categoria
+            ).aEntidad(materiaId)
+        )
+    }
+
     override suspend fun cambiarCategoriaArchivo(materiaId: Int, archivo: Archivo, categoria: CategoriaArchivo) {
         archivoDao.actualizar(archivo.copy(categoria = categoria).aEntidad(materiaId))
     }

@@ -150,6 +150,7 @@ fun contextoDelEstudiante(usuario: Usuario, hoy: LocalDate): String {
 fun instruccionConDatos(contexto: String): String =
     if (contexto.isBlank()) INSTRUCCION_ASISTENTE
     else INSTRUCCION_ASISTENTE + "\n\n" +
-        "Estos son los datos que el estudiante cargó en Estudia+. Usalos cuando te pregunte por sus clases, horarios, " +
-        "tareas, exámenes, finales, notas o apuntes, y para ayudarlo a organizarse. Si algo no figura acá, decile que no " +
-        "está cargado en la app (no inventes). No le pidas que te copie datos que ya están acá.\n\n" + contexto
+        "DATOS DEL ESTUDIANTE (los cargó en Estudia+ y los ves siempre). Usalos cuando te pregunte por sus materias, clases, " +
+        "horarios, tareas, exámenes, finales, notas o apuntes, para elegir la materia correcta en las acciones y para ayudarlo " +
+        "a organizarse. Si algo no figura acá, decile que no está cargado en la app (no inventes). No le pidas que te copie " +
+        "datos que ya están acá.\n\n" + contexto

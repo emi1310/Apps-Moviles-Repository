@@ -121,7 +121,8 @@ import com.example.estudia.ui.componentes.IconoDegradado
 import com.example.estudia.ui.componentes.LocalEspacioDock
 import com.example.estudia.ui.componentes.RecolectarAvisos
 import com.example.estudia.ui.componentes.SelectorMateria
-import com.example.estudia.ui.componentes.TarjetaAcceso
+import com.example.estudia.ui.componentes.Acceso
+import com.example.estudia.ui.componentes.FilaAccesos
 import com.example.estudia.ui.componentes.bordeVidrio
 import com.example.estudia.ui.componentes.rellenoVidrio
 import com.example.estudia.ui.theme.BloqueAzul
@@ -469,25 +470,25 @@ private fun accionesIA(): List<Triple<AccionIA, String, ImageVector>> = listOf(
     Triple(AccionIA.PDF, stringResource(R.string.ia_pdf), Icons.Outlined.PictureAsPdf)
 )
 
-// Primera vez: las acciones como tarjetas y el aviso de privacidad.
+// Primera vez: las herramientas como una fila de íconos de vidrio (dos filas
+// de cinco, con nombres cortos) y el aviso de privacidad.
 @Composable
 private fun Bienvenida(onAccion: (AccionIA) -> Unit) {
     val colores = listOf(BloqueVioleta, BloqueNaranja, BloqueAzul, BloqueVerde, BloqueNaranja, BloqueVioleta, BloqueVerde, BloqueAzul, BloqueVioleta, BloqueNaranja)
-    val detalles = listOf(
-        R.string.ia_resumir_detalle, R.string.ia_explicar_detalle, R.string.ia_preguntas_detalle, R.string.ia_tarjetas_detalle,
-        R.string.ia_plan_detalle, R.string.ia_mapa_detalle, R.string.ia_foto_detalle, R.string.ia_simulacro_detalle,
-        R.string.ia_horario_detalle, R.string.ia_pdf_detalle
+    val cortos = listOf(
+        R.string.ia_resumir, R.string.corto_ia_explicar, R.string.ia_preguntas, R.string.corto_ia_tarjetas,
+        R.string.corto_ia_plan, R.string.corto_ia_mapa, R.string.corto_ia_foto, R.string.ia_simulacro,
+        R.string.corto_ia_horario, R.string.corto_ia_pdf
     )
     val acciones = accionesIA()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        acciones.chunked(2).forEachIndexed { fila, par ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.height(IntrinsicSize.Min)) {
-                par.forEachIndexed { columna, (accion, nombre, icono) ->
-                    val i = fila * 2 + columna
-                    TarjetaAcceso(nombre, stringResource(detalles[i]), icono, colores[i], Modifier.weight(1f).fillMaxHeight(), alTocar = { onAccion(accion) })
-                }
-            }
-        }
+        FilaAccesos(
+            acciones.mapIndexed { i, (accion, _, icono) ->
+                Acceso(stringResource(cortos[i]), icono, colores[i]) { onAccion(accion) }
+            },
+            porFila = 5,
+            tamano = 50.dp
+        )
         Text(
             stringResource(R.string.ia_privacidad),
             style = MaterialTheme.typography.bodySmall,

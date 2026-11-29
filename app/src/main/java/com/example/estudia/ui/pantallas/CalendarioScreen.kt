@@ -33,7 +33,8 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material.icons.outlined.ViewWeek
 import androidx.compose.material.icons.outlined.HowToReg
-import com.example.estudia.ui.componentes.TarjetaAcceso
+import com.example.estudia.ui.componentes.Acceso
+import com.example.estudia.ui.componentes.FilaAccesos
 import com.example.estudia.ui.theme.BloqueAzul
 import com.example.estudia.ui.theme.BloqueVerde
 import androidx.compose.material.icons.outlined.EventAvailable
@@ -290,11 +291,14 @@ fun CalendarioScreen(
                         EstadoVacio(Icons.Outlined.SearchOff, stringResource(R.string.sin_resultados), stringResource(R.string.calendario_sin_resultados))
                     }
                 } else {
-                // Accesos de las clases: la asistencia y el horario de la semana.
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 12.dp).height(IntrinsicSize.Min)) {
-                    TarjetaAcceso(stringResource(R.string.asistencia_titulo), stringResource(R.string.acceso_asistencia), Icons.Outlined.HowToReg, BloqueVerde, Modifier.weight(1f).fillMaxHeight(), alTocar = onAbrirAsistencia)
-                    TarjetaAcceso(stringResource(R.string.acceso_horario_titulo), stringResource(R.string.acceso_horario), Icons.Outlined.ViewWeek, BloqueAzul, Modifier.weight(1f).fillMaxHeight(), alTocar = onAbrirHorario)
-                }
+                // Accesos de las clases (íconos de vidrio): la asistencia y el horario.
+                FilaAccesos(
+                    listOf(
+                        Acceso(stringResource(R.string.asistencia_titulo), Icons.Outlined.HowToReg, BloqueVerde, onAbrirAsistencia),
+                        Acceso(stringResource(R.string.acceso_horario_titulo), Icons.Outlined.ViewWeek, BloqueAzul, onAbrirHorario)
+                    ),
+                    modifier = Modifier.padding(bottom = 12.dp)
+                )
 
                 // ---------- El mes, dentro de un bloque ----------
                 Card(

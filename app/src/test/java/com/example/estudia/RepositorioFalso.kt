@@ -306,6 +306,11 @@ class RepositorioFalso(
         return true
     }
 
+    override suspend fun guardarArchivoDescargado(materiaId: Int, archivo: java.io.File, nombre: String, tipoMime: String, categoria: CategoriaArchivo) =
+        cambiarMateria(materiaId) { m ->
+            m.copy(archivos = m.archivos + Archivo(m.archivos.size + 1, nombre, tipoMime, archivo.name, archivo.length(), java.time.LocalDate.now(), categoria = categoria))
+        }
+
     override suspend fun cambiarCategoriaArchivo(materiaId: Int, archivo: Archivo, categoria: CategoriaArchivo) =
         cambiarMateria(materiaId) { m -> m.copy(archivos = m.archivos.map { if (it.id == archivo.id) it.copy(categoria = categoria) else it }) }
 

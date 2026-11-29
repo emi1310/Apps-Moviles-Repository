@@ -100,7 +100,7 @@ private fun funcion(nombre: String, descripcion: String, propiedades: String, re
 
 // Lo que se le declara a Gemini en "tools" (formato OpenAPI de Gemini).
 val DECLARACION_FUNCIONES: String = "[{\"functionDeclarations\":[" + listOf(
-    funcion(FUNCION_BUSCAR, "Busca en internet (Google) información actual o que no está en los datos del estudiante: definiciones, noticias, fechas de la facultad, datos, bibliografía. Usala cuando no sepas algo con seguridad o pidan algo actual.",
+    funcion(FUNCION_BUSCAR, "Busca en internet (Google) información actual o que no está en los datos del estudiante: definiciones, teoría de un tema, noticias, fechas de la facultad, datos, bibliografía. Usala cuando te pidan buscar o investigar algo, cuando no sepas algo con seguridad, cuando pidan algo actual o antes de escribir una nota sobre un tema que no dominás.",
         """"consulta":{"type":"string","description":"Lo que hay que buscar, como en Google"}""", "\"consulta\""),
     // Tareas
     funcion("crear_tarea", "Crea una tarea pendiente (un TP, ejercicios, leer algo).",
@@ -122,10 +122,10 @@ val DECLARACION_FUNCIONES: String = "[{\"functionDeclarations\":[" + listOf(
     funcion("agregar_tema", "Agrega un tema al temario de un examen.",
         """$M,"examen":{"type":"string","description":"Título del examen"},"tema":{"type":"string"}""", "\"materia\",\"examen\",\"tema\""),
     // Notas
-    funcion("crear_nota", "Crea una nota (apunte) en una materia.",
-        """$M,"titulo":{"type":"string"},"contenido":{"type":"string","description":"Texto de la nota, en texto plano"}""", "\"materia\",\"titulo\""),
-    funcion("editar_nota", "Cambia una nota: el título, todo el texto, o le suma texto al final. Mandá solo lo que cambia.",
-        """$M,"nota":{"type":"string","description":"Título actual de la nota"},"nuevo_titulo":{"type":"string"},"nuevo_contenido":{"type":"string","description":"Reemplaza todo el texto"},"agregar_texto":{"type":"string","description":"Se suma al final"}""", "\"materia\",\"nota\""),
+    funcion("crear_nota", "Crea una nota (apunte) en una materia, con el apunte completo escrito por vos.",
+        """$M,"titulo":{"type":"string","description":"Corto y claro, ej: Palabras reservadas de C#"},"contenido":{"type":"string","description":"El apunte completo sobre lo que pidió, escrito por vos: explicación, listas con guiones, ejemplos y lo importante. Texto plano con saltos de línea. Nunca vacío ni solo el título; si no sabés el tema, buscalo antes con buscar_en_internet."}""", "\"materia\",\"titulo\",\"contenido\""),
+    funcion("editar_nota", "Cambia una nota: el título, todo el texto, o le suma texto al final (ej: cuando pide agregarle información, ejemplos o completar una nota). Mandá solo lo que cambia.",
+        """$M,"nota":{"type":"string","description":"Título actual de la nota"},"nuevo_titulo":{"type":"string"},"nuevo_contenido":{"type":"string","description":"Reemplaza todo el texto: el apunte completo, escrito por vos"},"agregar_texto":{"type":"string","description":"Texto completo que se suma al final (explicación, listas, ejemplos)"}""", "\"materia\",\"nota\""),
     funcion("borrar_nota", "Borra una nota.", """$M,"nota":{"type":"string"}""", "\"materia\",\"nota\""),
     // Materias
     funcion("crear_materia", "Agrega una materia nueva.", """"nombre":{"type":"string"}""", "\"nombre\""),
@@ -133,8 +133,8 @@ val DECLARACION_FUNCIONES: String = "[{\"functionDeclarations\":[" + listOf(
         """$M,"nuevo_nombre":{"type":"string"},"archivar":{"type":"boolean","description":"true = archivar, false = desarchivar"}""", "\"materia\""),
     funcion("borrar_materia", "Borra una materia con todo lo que tiene (tareas, eventos, notas).", M, "\"materia\""),
     // Repaso y calificaciones
-    funcion("crear_tarjeta", "Crea una tarjeta de repaso (pregunta y respuesta).",
-        """$M,"pregunta":{"type":"string"},"respuesta":{"type":"string"}""", "\"materia\",\"pregunta\",\"respuesta\""),
+    funcion("crear_tarjeta", "Crea una tarjeta de repaso (pregunta y respuesta). Si pide varias, llamala una vez por tarjeta.",
+        """$M,"pregunta":{"type":"string","description":"Una sola idea, que se entienda sola"},"respuesta":{"type":"string","description":"Corta, una o dos líneas"}""", "\"materia\",\"pregunta\",\"respuesta\""),
     funcion("agregar_calificacion", "Anota la nota que sacó en un examen o trabajo.",
         """$M,"titulo":{"type":"string","description":"Ej: Parcial 1"},"nota":{"type":"number","description":"De 1 a 10"},"fecha":{"type":"string","description":"$FECHA; vacío = hoy"}""", "\"materia\",\"titulo\",\"nota\"")
 ).joinToString(",") + "]}]"

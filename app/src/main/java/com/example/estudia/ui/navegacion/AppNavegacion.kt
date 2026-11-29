@@ -36,6 +36,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.estudia.ui.componentes.AccionRapida
+import com.example.estudia.ui.pantallas.NotificacionesScreen
+import com.example.estudia.ui.pantallas.ClassroomScreen
 import com.example.estudia.ui.componentes.abrirGemini
 import com.example.estudia.ui.componentes.LocalFondoLiquido
 import com.example.estudia.ui.componentes.guardarFondoLiquido
@@ -340,6 +342,7 @@ fun AppNavegacion(
                     InicioScreen(
                         viewModel = viewModel(factory = AppViewModelProvider.Factory),
                         onAbrirPerfil = { irA(Screen.Perfil) },
+                        onAbrirNotificaciones = { navController.navigate(Screen.Notificaciones.ruta) },
                         onAbrirRacha = { navController.navigate(Screen.Estadisticas.ruta) },
                         onRepasar = { navController.navigate(Screen.Repaso.de(TODAS_LAS_MATERIAS)) }
                     )
@@ -358,6 +361,7 @@ fun AppNavegacion(
                         onAbrirFinales = { navController.navigate(Screen.Finales.ruta) },
                         onAbrirMatriz = { navController.navigate(Screen.Matriz.ruta) },
                         onAbrirBibliografia = { navController.navigate(Screen.Bibliografia.ruta) },
+                        onAbrirClassroom = { navController.navigate(Screen.Classroom.ruta) },
                         onCreacionAbierta = { accionPendiente = null }
                     )
                 }
@@ -419,6 +423,7 @@ fun AppNavegacion(
                         onAbrirAyuda = { navController.navigate(Screen.Ayuda.ruta) },
                         onAbrirEstadisticas = { navController.navigate(Screen.Estadisticas.ruta) },
                         onAbrirLogros = { navController.navigate(Screen.Logros.ruta) },
+                        onAbrirClassroom = { navController.navigate(Screen.Classroom.ruta) },
                         onCerrarSesion = {
                             sesionViewModel.cerrarSesion()
                             navController.navigate(Screen.Login.ruta) {
@@ -451,6 +456,14 @@ fun AppNavegacion(
                         viewModel = viewModel(factory = AppViewModelProvider.Factory),
                         onVolver = { navController.popBackStack() }
                     )
+                }
+
+                composable(Screen.Classroom.ruta) {
+                    ClassroomScreen(onVolver = { navController.popBackStack() })
+                }
+
+                composable(Screen.Notificaciones.ruta) {
+                    NotificacionesScreen(onVolver = { navController.popBackStack() })
                 }
 
                 composable(Screen.Logros.ruta) {

@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.example.estudia.ui.theme.BloqueAzul
 import com.example.estudia.notificaciones.SilencioEnClase
 import androidx.compose.material.icons.outlined.CloudDone
+import androidx.compose.material.icons.outlined.Class
 import androidx.compose.material.icons.outlined.DoNotDisturbOn
 import com.example.estudia.ui.theme.BloqueNaranja
 import com.example.estudia.ui.theme.BloqueVerde
@@ -115,6 +116,7 @@ fun PerfilScreen(
     onAbrirAyuda: () -> Unit,
     onAbrirEstadisticas: () -> Unit,
     onAbrirLogros: () -> Unit,
+    onAbrirClassroom: () -> Unit,
     onCerrarSesion: () -> Unit
 ) {
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
@@ -437,6 +439,8 @@ fun PerfilScreen(
         )
         Spacer(modifier = Modifier.height(10.dp))
         BloqueCopiaGoogle()
+        Spacer(modifier = Modifier.height(10.dp))
+        BloqueClassroom(onAbrirClassroom)
         Spacer(modifier = Modifier.height(10.dp))
         val rojo = MaterialTheme.colorScheme.error
         Row(
@@ -942,6 +946,26 @@ private fun BloqueCopiaGoogle() {
                 onClick = { if (!abrirAjusteCopiaGoogle(context)) avisos.mostrarTexto(textoSinAjuste) },
                 contentPadding = PaddingValues(0.dp)
             ) { Text(stringResource(R.string.copia_google_ver)) }
+        }
+    }
+}
+
+// Google Classroom: abre la pantalla para conectarlo y elegir las materias.
+@Composable
+private fun BloqueClassroom(onAbrir: () -> Unit) {
+    val context = LocalContext.current
+    val conectado = com.example.estudia.datos.ClassroomGuardado.flujo(context).collectAsState().value?.conectado == true
+    BloqueAjuste(Icons.Outlined.Class, BloqueVerde) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(stringResource(R.string.classroom_titulo), style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = stringResource(if (conectado) R.string.classroom_perfil_conectado else R.string.classroom_perfil_descripcion),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            TextButton(onClick = onAbrir, contentPadding = PaddingValues(0.dp)) {
+                Text(stringResource(if (conectado) R.string.classroom_perfil_abrir else R.string.classroom_conectar))
+            }
         }
     }
 }

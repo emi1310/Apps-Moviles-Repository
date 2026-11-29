@@ -28,8 +28,8 @@ android {
         targetSdk = 36
         // Subirlo en cada versión: con el mismo número, algunos launchers (Samsung,
         // Xiaomi...) no actualizan el ícono al instalar encima.
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -110,6 +110,8 @@ dependencies {
     implementation(libs.haze)
     // Aviso al llegar a la facultad (geovallas de Google Play Services).
     implementation(libs.play.services.location)
+    // Iniciar sesión con Google para leer Classroom (AuthorizationClient).
+    implementation(libs.play.services.auth)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     constraints {
         // room-testing (MigrationTestHelper) necesita kotlinx-serialization 1.8+,

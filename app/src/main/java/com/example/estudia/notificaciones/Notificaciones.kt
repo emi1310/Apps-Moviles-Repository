@@ -13,6 +13,10 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.example.estudia.MainActivity
 import com.example.estudia.R
+import com.example.estudia.datos.AvisosGuardados
+import com.example.estudia.modelo.AvisoRecibido
+import com.example.estudia.modelo.tipoDeAviso
+import java.time.LocalDateTime
 
 // Todo lo relacionado con mostrar notificaciones.
 //
@@ -40,6 +44,8 @@ object Notificaciones {
     const val ID_SALIDA = 8
     // Cada tarea con aviso usa 500000 + su id (lejos de los ids de eventos).
     const val ID_BASE_TAREAS = 500_000
+    // Classroom: 3000000 la lista de varias novedades; cada novedad suelta, 3000001 en adelante.
+    const val ID_BASE_CLASSROOM = 3_000_000
 
     // Desde Android 8 cada notificación pertenece a un canal, que el usuario
     // puede configurar por separado en Ajustes. Crearlos varias veces no pasa nada.
@@ -76,6 +82,10 @@ object Notificaciones {
     }
 
     fun mostrar(context: Context, id: Int, titulo: String, texto: String) {
+        // Queda en el historial (pantalla Notificaciones) aunque estén apagadas.
+        tipoDeAviso(id)?.let { tipo ->
+            runCatching { AvisosGuardados.guardar(context, AvisoRecibido(LocalDateTime.now(), titulo, texto, tipo)) }
+        }
         if (!permitidas(context)) return
 
         // Al tocar la notificación se abre la app.

@@ -39,8 +39,10 @@ fun pedidoPlanEstudio(examen: ExamenProximo, hoy: LocalDate): String {
     val temas = e.temas.joinToString("\n") { "- ${it.titulo}${if (it.estudiado) " (ya lo estudié)" else ""}" }
     return "Armame un plan de estudio para \"${e.titulo}\" de ${examen.nombreMateria}, que es el ${e.fecha} a las ${e.horaInicio}. " +
         "Hoy es $hoy. Repartí sesiones de estudio entre mañana (${hoy.plusDays(1)}) y el día anterior al examen (${e.fecha.minusDays(1)}), " +
-        "de 30 a 120 minutos cada una, en horarios que no se pisen con mis clases ni con otros eventos de mi agenda. " +
-        "Dejá el último día para un repaso general. Si el temario tiene temas que ya estudié, dales menos tiempo. " +
+        "de 30 a 120 minutos cada una, entre las 8:00 y las 23:00 y en horarios que no se pisen con mis clases ni con otros " +
+        "eventos de mi agenda. Empezá por los temas base y seguí con los que dependen de ellos; alterná teoría con práctica " +
+        "y dejá algún día libre si hay tiempo. Dejá el último día para un repaso general. Si el temario tiene temas que ya " +
+        "estudié, dales menos tiempo. " +
         "Máximo $MAXIMO_SESIONES_PLAN sesiones. En \"tema\" poné qué estudiar en esa sesión (corto, una línea).\n\n" +
         if (temas.isBlank()) "No cargué el temario: organizalo por etapas (lectura, ejercicios, repaso)." else "Temario:\n$temas"
 }
@@ -83,6 +85,7 @@ const val ESQUEMA_MAPA =
 fun pedidoMapa(titulo: String, contenido: String): String =
     "Armá un mapa mental de esta nota de estudio: una idea central (2 a 5 palabras), hasta $MAXIMO_RAMAS_MAPA ramas con las ideas " +
         "principales y, en cada rama, hasta $MAXIMO_DETALLES_MAPA detalles cortos. Cada texto de 1 a 6 palabras, sin oraciones largas. " +
+        "Las ramas tienen que ser ideas distintas entre sí (sin repetir) y los detalles, ejemplos, partes o datos de esa rama. " +
         "Usá solo lo que dice la nota.\n\n" + "Título: ${titulo.trim()}\n\n${contenido.trim().take(LARGO_MAXIMO_NOTA)}"
 
 // Arma el mapa con las ramas ubicadas solas (como si se agregaran a mano).
@@ -218,6 +221,7 @@ fun eventoDeClase(clase: ClaseHorario, desde: LocalDate): Evento =
 // ---------- Preguntar sobre un PDF ----------
 
 fun pedidoPdf(nombre: String): String =
-    "Te paso el PDF «${nombre.trim()}». Contame en 5 a 8 viñetas de qué trata y qué temas cubre. " +
+    "Te paso el PDF «${nombre.trim()}». Empezá con una línea de qué es (apunte, guía, libro, paper…) y después contame " +
+        "en 5 a 8 viñetas qué temas cubre, en orden. Cerrá con 2 o 3 preguntas que le podría hacer. " +
         "Después te voy a hacer preguntas: respondé con lo que dice el PDF y, si podés, decime en qué parte o página está. " +
-        "Si algo no está en el PDF, aclaralo."
+        "Si algo no está en el PDF, aclaralo y, si sabés la respuesta por otro lado, decí que no sale del PDF."

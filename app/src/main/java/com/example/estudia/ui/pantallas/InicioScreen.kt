@@ -9,6 +9,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalContext
+import com.example.estudia.datos.AvisosGuardados
+import com.example.estudia.modelo.avisosSinVer
+import com.example.estudia.ui.componentes.superficieVidrio
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.DonutLarge
@@ -30,6 +37,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -72,6 +80,7 @@ import com.example.estudia.viewmodel.TareaConMateria
 fun InicioScreen(
     viewModel: InicioViewModel,
     onAbrirPerfil: () -> Unit,
+    onAbrirNotificaciones: () -> Unit,
     onAbrirRacha: () -> Unit,
     onRepasar: () -> Unit
 ) {
@@ -89,7 +98,7 @@ fun InicioScreen(
             .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = LocalEspacioDock.current + 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        EncabezadoInicio(estado, onAbrirPerfil, onAbrirRacha)
+        EncabezadoInicio(estado, onAbrirPerfil, onAbrirNotificaciones, onAbrirRacha)
 
         TarjetaTareas(estado, onAlternar = viewModel::alternarTarea, onCambiarOrden = viewModel::cambiarOrden)
 
@@ -166,7 +175,7 @@ fun InicioScreen(
 // Encabezado: fecha y saludo a la izquierda; a la derecha la racha (un
 // fueguito con los días seguidos) y el avatar, que abre el Perfil.
 @Composable
-private fun EncabezadoInicio(estado: InicioUiState, onAbrirPerfil: () -> Unit, onAbrirRacha: () -> Unit) {
+private fun EncabezadoInicio(estado: InicioUiState, onAbrirPerfil: () -> Unit, onAbrirNotificaciones: () -> Unit, onAbrirRacha: () -> Unit) {
     val dias = stringArrayResource(R.array.dias_semana_largo)
     val meses = stringArrayResource(R.array.meses)
     val hoy = estado.hoy
@@ -186,25 +195,43 @@ private fun EncabezadoInicio(estado: InicioUiState, onAbrirPerfil: () -> Unit, o
         // Racha: el fueguito se enciende si hoy ya estudió; si no, queda gris
         // (la racha sigue, pero hay que estudiar hoy para no cortarla).
         // Al tocarlo se abren las Estadísticas, donde está el detalle de la racha.
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        // Mismo estilo que la campanita: un círculo de vidrio, con los días en
+        // una pastillita abajo a la derecha.
+        Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                .clickable(onClickLabel = stringResource(R.string.inicio_ver_racha), role = Role.Button, onClick = onAbrirRacha)
+                .size(40.dp)
                 .semantics(mergeDescendants = true) { contentDescription = descripcionRacha }
-                .padding(start = 10.dp, end = 14.dp, top = 8.dp, bottom = 8.dp)
         ) {
-            Icon(
-                Icons.Filled.LocalFireDepartment,
-                contentDescription = null,
-                tint = if (estado.estudioHoy) NaranjaRacha else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .matchParentSize()
+                    .superficieVidrio(CircleShape)
+                    .clickable(onClickLabel = stringResource(R.string.inicio_ver_racha), role = Role.Button, onClick = onAbrirRacha)
+            ) {
+                Icon(
+                    Icons.Filled.LocalFireDepartment,
+                    contentDescription = null,
+                    tint = if (estado.estudioHoy) NaranjaRacha else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Text(
+                text = estado.rachaDias.toString(),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = if (estado.estudioHoy) Color.White else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(x = 6.dp, y = 4.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(if (estado.estudioHoy) NaranjaRacha else MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .padding(horizontal = 5.dp, vertical = 1.dp)
             )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(text = estado.rachaDias.toString(), style = MaterialTheme.typography.titleMedium)
         }
-        Spacer(modifier = Modifier.width(10.dp))
+        Spacer(modifier = Modifier.width(8.dp))
+        CampanitaAvisos(onAbrirNotificaciones)
+        Spacer(modifier = Modifier.width(8.dp))
         Avatar(
             nombre = estado.nombre,
             fotoUri = estado.fotoUri,
@@ -214,6 +241,37 @@ private fun EncabezadoInicio(estado: InicioUiState, onAbrirPerfil: () -> Unit, o
             estiloInicial = MaterialTheme.typography.titleLarge,
             modifier = Modifier.clickable(onClickLabel = stringResource(R.string.inicio_ir_perfil), role = Role.Button, onClick = onAbrirPerfil)
         )
+    }
+}
+
+// Campanita del historial de notificaciones: un círculo de vidrio con un
+// puntito violeta si llegaron avisos desde la última vez que se abrió.
+@Composable
+private fun CampanitaAvisos(onAbrir: () -> Unit) {
+    val contexto = LocalContext.current
+    val avisos by AvisosGuardados.avisos(contexto).collectAsState()
+    val visto by AvisosGuardados.vistoHasta(contexto).collectAsState()
+    val sinVer = avisosSinVer(avisos.orEmpty(), visto)
+    val descripcion = if (sinVer > 0) pluralStringResource(R.plurals.notif_sin_ver, sinVer, sinVer) else stringResource(R.string.notif_titulo)
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(40.dp)
+            .superficieVidrio(CircleShape)
+            .clickable(role = Role.Button, onClick = onAbrir)
+            .semantics { contentDescription = descripcion }
+    ) {
+        Icon(Icons.Outlined.Notifications, contentDescription = null, modifier = Modifier.size(22.dp))
+        if (sinVer > 0) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 8.dp, end = 9.dp)
+                    .size(9.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary)
+            )
+        }
     }
 }
 

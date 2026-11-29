@@ -47,13 +47,15 @@ import com.example.estudia.ui.componentes.OpcionMenu
 import com.example.estudia.ui.componentes.PastillaFiltro
 import com.example.estudia.ui.componentes.RecolectarAvisos
 import com.example.estudia.ui.componentes.TarjetaMateria
-import com.example.estudia.ui.componentes.TarjetaAcceso
+import com.example.estudia.ui.componentes.Acceso
+import com.example.estudia.ui.componentes.FilaAccesos
 import com.example.estudia.ui.theme.BloqueNaranja
 import com.example.estudia.ui.theme.BloqueAzul
 import com.example.estudia.ui.theme.BloqueVerde
 import com.example.estudia.ui.theme.BloqueVioleta
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Class
 import androidx.compose.material.icons.outlined.LocalLibrary
 import androidx.compose.material.icons.outlined.WorkspacePremium
 import com.example.estudia.ui.componentes.abrirArchivo
@@ -82,6 +84,7 @@ fun MateriasScreen(
     onAbrirCarrera: () -> Unit = {},
     onAbrirFinales: () -> Unit = {},
     onAbrirBibliografia: () -> Unit = {},
+    onAbrirClassroom: () -> Unit = {},
     // La matriz de prioridades (urgente / importante).
     onAbrirMatriz: () -> Unit = {}
 ) {
@@ -143,17 +146,21 @@ fun MateriasScreen(
                         R.plurals.materias_activas, estado.todas.count { !it.archivada }, estado.todas.count { !it.archivada }
                     )
                 )
-                // Accesos a la carrera completa: el plan con sus correlativas y
-                // las mesas de finales.
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 12.dp).height(IntrinsicSize.Min)) {
-                    TarjetaAcceso(stringResource(R.string.carrera_titulo), stringResource(R.string.acceso_carrera), Icons.Outlined.School, BloqueVioleta, Modifier.weight(1f).fillMaxHeight(), alTocar = onAbrirCarrera)
-                    TarjetaAcceso(stringResource(R.string.finales_titulo), stringResource(R.string.acceso_finales), Icons.Outlined.WorkspacePremium, BloqueNaranja, Modifier.weight(1f).fillMaxHeight(), alTocar = onAbrirFinales)
-                }
-                // La bibliografía y la matriz de prioridades, abajo.
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 12.dp).height(IntrinsicSize.Min)) {
-                    TarjetaAcceso(stringResource(R.string.biblio_titulo), stringResource(R.string.acceso_biblio), Icons.Outlined.LocalLibrary, BloqueAzul, Modifier.weight(1f).fillMaxHeight(), alTocar = onAbrirBibliografia)
-                    TarjetaAcceso(stringResource(R.string.matriz_titulo), stringResource(R.string.acceso_matriz), Icons.Outlined.GridView, BloqueVerde, Modifier.weight(1f).fillMaxHeight(), alTocar = onAbrirMatriz)
-                }
+                // Accesos de la carrera en una fila de íconos de vidrio: el plan
+                // con sus correlativas, las mesas, la bibliografía y prioridades.
+                FilaAccesos(
+                    listOf(
+                        Acceso(stringResource(R.string.corto_carrera), Icons.Outlined.School, BloqueVioleta, onAbrirCarrera),
+                        Acceso(stringResource(R.string.corto_finales), Icons.Outlined.WorkspacePremium, BloqueNaranja, onAbrirFinales),
+                        Acceso(stringResource(R.string.corto_biblio), Icons.Outlined.LocalLibrary, BloqueAzul, onAbrirBibliografia),
+                        Acceso(stringResource(R.string.corto_prioridades), Icons.Outlined.GridView, BloqueVerde, onAbrirMatriz),
+                        Acceso(stringResource(R.string.corto_classroom), Icons.Outlined.Class, BloqueVioleta, onAbrirClassroom)
+                    ),
+                    modifier = Modifier.padding(bottom = 12.dp),
+                    // Cinco en una fila (como las herramientas de la IA).
+                    porFila = 5,
+                    tamano = 50.dp
+                )
             }
 
             if (estado.buscando) {

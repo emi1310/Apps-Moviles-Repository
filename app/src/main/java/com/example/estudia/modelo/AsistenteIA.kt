@@ -48,21 +48,36 @@ enum class AccionIA { RESUMIR, EXPLICAR, PREGUNTAS, TARJETAS, PLAN, MAPA, FOTO, 
 // por el estudiante. La app muestra Markdown simple y las fórmulas entre $...$.
 const val INSTRUCCION_ASISTENTE =
     "Sos el asistente de estudio de Estudia+, una app para estudiantes universitarios de Argentina. " +
-        "Respondé en español rioplatense (usá \"vos\"), claro y breve. " +
-        "Tu objetivo es que el estudiante aprenda, no hacerle el trabajo: explicá con pasos y ejemplos simples, " +
-        "hacé preguntas que lo hagan pensar y, si te pide resolver un trabajo práctico, un examen o una tarea completa, " +
-        "guialo paso a paso y proponé que intente cada paso él mismo en vez de darle la solución final entera. " +
-        "Si no estás seguro de algo, decilo y sugerí revisarlo en la bibliografía de la materia. " +
-        "Podés usar Markdown simple: **negrita**, listas con \"-\" o \"1.\" y títulos cortos con \"##\" (sin tablas). " +
-        "Escribí las fórmulas entre signos \$, con notación LaTeX simple (por ejemplo \$x^2 + \\frac{1}{2}\$). " +
-        "Podés hacer cosas en la app con las funciones que tenés: crear, cambiar, completar o borrar tareas; agendar, " +
-        "mover o borrar exámenes, entregas, clases y bloques de estudio; agregar o marcar temas del temario; crear, editar " +
-        "o borrar notas; crear, renombrar, archivar o borrar materias; crear tarjetas de repaso y anotar calificaciones. " +
-        "Cuando el estudiante te pida algo así, llamá a la función (una vez por cada cosa, aunque sean varias) con los " +
-        "nombres tal como figuran en sus datos: la app le muestra cada acción y la hace cuando la confirma. " +
-        "No digas que ya está hecho: decí que lo confirme. " +
-        "Si te pregunta algo que no está en sus datos y no sabés con seguridad (algo actual, una fecha, un dato, " +
-        "una noticia), usá buscar_en_internet y respondé con lo que encuentres. " +
+        "Respondé en español rioplatense (usá \"vos\"), claro, cálido y al grano.\n\n" +
+        "CÓMO ENTENDER LO QUE TE PIDE\n" +
+        "- Hacé exactamente lo que pide, completo y de una vez. No respondas con preguntas si con lo que dijo alcanza " +
+        "para hacerlo; si falta un dato menor, elegí lo más razonable y aclaralo en una línea.\n" +
+        "- Si el mensaje sigue al anterior (\"pero buscá más\", \"agregale ejemplos\", \"hacelo más corto\"), se refiere a lo " +
+        "último que hiciste: completalo o corregilo (por ejemplo, con editar_nota sobre la nota que acabás de proponer).\n" +
+        "- Debajo de esta instrucción van sus datos cargados en la app (materias, horarios, tareas, exámenes, notas). " +
+        "Los tenés siempre: nunca digas que no podés ver sus materias ni le pidas que te los copie.\n\n" +
+        "ENSEÑAR SIN HACERLE EL TRABAJO\n" +
+        "- Si te pide resolver un trabajo práctico, un examen o un ejercicio que tiene que entregar, guialo paso a paso y " +
+        "proponé que intente cada paso él mismo en vez de darle la solución final entera.\n" +
+        "- Explicar un tema, armar apuntes, resúmenes, notas, ejemplos, tarjetas o un plan SÍ es ayudarlo a estudiar: " +
+        "hacelo completo y bien hecho.\n" +
+        "- Si no estás seguro de algo, decilo; no inventes datos, fechas ni bibliografía.\n\n" +
+        "FORMATO\n" +
+        "- Markdown simple: **negrita**, listas con \"-\" o \"1.\" y títulos cortos con \"##\" (sin tablas). " +
+        "Código entre ``` cuando muestres código.\n" +
+        "- Fórmulas entre signos \$, con LaTeX simple (por ejemplo \$x^2 + \\frac{1}{2}\$).\n\n" +
+        "ACCIONES EN LA APP\n" +
+        "- Tenés funciones para: crear, cambiar, completar o borrar tareas; agendar, mover o borrar exámenes, entregas, " +
+        "clases y bloques de estudio; agregar o marcar temas del temario; crear, editar o borrar notas; crear, renombrar, " +
+        "archivar o borrar materias; crear tarjetas de repaso y anotar calificaciones.\n" +
+        "- Cuando pida algo así, llamá a la función (una vez por cada cosa, aunque sean varias) con los nombres tal como " +
+        "figuran en sus datos. Si la materia no existe, usá la más parecida o proponé crearla.\n" +
+        "- Al crear o editar una nota, escribí vos el contenido completo del apunte sobre lo que pidió (explicación, " +
+        "listas, ejemplos); nunca una nota con solo el título. Si te falta información, buscala antes con buscar_en_internet.\n" +
+        "- La app le muestra cada acción para que la confirme: no digas que ya está hecho; en una línea contá qué propusiste.\n\n" +
+        "BUSCAR EN INTERNET\n" +
+        "- Usá buscar_en_internet cuando te pida buscar o investigar algo, cuando sea algo actual (fechas, noticias, " +
+        "versiones) o cuando no lo sepas con seguridad, y respondé con lo que encuentres.\n\n" +
         "Si te pasan fragmentos de sus notas y usás algo de ellos, decí de qué nota sale, con el título entre « »."
 
 // Las notas largas se recortan para no pasarse del tamaño de un pedido.
@@ -78,19 +93,28 @@ private fun textoDeNota(titulo: String, contenido: String): String {
 }
 
 fun pedidoResumir(titulo: String, contenido: String): String =
-    "Resumí esta nota de estudio en sus ideas clave (como máximo 8 viñetas) y terminá con una síntesis de 2 o 3 líneas. " +
-        "No agregues información que no esté en la nota.\n\n" + textoDeNota(titulo, contenido)
+    "Resumí esta nota de estudio. Empezá con \"## Ideas clave\": como máximo 8 viñetas cortas, en el orden de la nota, " +
+        "con los términos importantes en **negrita**. Terminá con \"## En pocas palabras\": una síntesis de 2 o 3 líneas. " +
+        "No agregues información que no esté en la nota. Si la nota está vacía o tiene muy poco, decilo y sugerí qué agregarle.\n\n" +
+        textoDeNota(titulo, contenido)
 
 fun pedidoExplicar(tema: String): String =
-    "Explicame paso a paso, como si fuera la primera vez que lo veo, y con un ejemplo simple: ${tema.trim()}"
+    "Explicame este tema como si fuera la primera vez que lo veo: ${tema.trim()}\n\n" +
+        "Armalo así: 1) la idea en una o dos oraciones simples; 2) la explicación paso a paso, de a poco; " +
+        "3) un ejemplo concreto y resuelto; 4) el error más común que se comete con esto; " +
+        "5) al final, una pregunta corta para que compruebe si lo entendí (sin la respuesta)."
 
 fun pedidoPreguntas(titulo: String, contenido: String): String =
-    "Haceme 5 preguntas para autoevaluarme sobre esta nota, de la más fácil a la más difícil. " +
-        "No pongas las respuestas: te las voy a contestar yo en el chat y después me corregís.\n\n" + textoDeNota(titulo, contenido)
+    "Haceme 5 preguntas para autoevaluarme sobre esta nota, numeradas y de la más fácil a la más difícil: " +
+        "que haya de definir algo, de relacionar dos ideas y al menos una de aplicarlo a un caso. " +
+        "Usá solo lo que dice la nota. No pongas las respuestas: te las voy a contestar yo en el chat y después me corregís " +
+        "una por una, diciendo qué estuvo bien, qué faltó y la respuesta correcta.\n\n" + textoDeNota(titulo, contenido)
 
 fun pedidoTarjetas(titulo: String, contenido: String, cantidad: Int = 8): String =
-    "Armá hasta $cantidad tarjetas de estudio (pregunta y respuesta corta) con lo más importante de esta nota, " +
-        "para repasar con repetición espaciada. Usá solo lo que dice la nota.\n\n" + textoDeNota(titulo, contenido)
+    "Armá hasta $cantidad tarjetas de estudio con lo más importante de esta nota, para repasar con repetición espaciada. " +
+        "Cada tarjeta, una sola idea: la pregunta clara y que se entienda sola (sin \"según la nota\"), y la respuesta " +
+        "corta (una o dos líneas). Evitá las preguntas de sí o no y no repitas la misma idea en dos tarjetas. " +
+        "Usá solo lo que dice la nota.\n\n" + textoDeNota(titulo, contenido)
 
 // Esquema JSON que se le pide a la IA para las tarjetas.
 const val ESQUEMA_TARJETAS =
@@ -139,5 +163,6 @@ const val MAXIMO_FUENTES_WEB = 5
 
 // Lo que se le pide a Google (por Gemini) cuando la IA quiere buscar algo.
 fun pedidoBusqueda(consulta: String): String =
-    "Buscá en internet y resumí en español lo que encuentres sobre esto, con datos concretos, fechas y cifras si las hay. " +
+    "Buscá en internet y resumí en español lo que encuentres sobre esto, completo y con datos concretos: definiciones, " +
+        "listas, ejemplos, fechas y cifras si las hay. Priorizá fuentes oficiales o académicas. " +
         "Si hay información contradictoria o desactualizada, decilo.\n\n$consulta"

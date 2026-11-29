@@ -73,6 +73,19 @@ class AlmacenamientoArchivos(context: Context) {
         ArchivoCopiado(nombre, tipoMime, ruta, destino.length())
     }
 
+    // Mueve a la carpeta un archivo ya bajado (de Classroom/Drive), con su
+    // nombre y tipo reales. El temporal se borra.
+    suspend fun guardarDescargado(origen: File, nombre: String, tipoMime: String): ArchivoCopiado = withContext(Dispatchers.IO) {
+        val ruta = UUID.randomUUID().toString() + "_" + nombre.replace(Regex("[^A-Za-z0-9._-]"), "_")
+        carpeta.mkdirs()
+        val destino = File(carpeta, ruta)
+        if (!origen.renameTo(destino)) {
+            origen.inputStream().use { entrada -> destino.outputStream().use { salida -> entrada.copyTo(salida) } }
+            origen.delete()
+        }
+        ArchivoCopiado(nombre, tipoMime, ruta, destino.length())
+    }
+
     suspend fun eliminar(ruta: String) = withContext(Dispatchers.IO) {
         File(carpeta, ruta).delete()
     }

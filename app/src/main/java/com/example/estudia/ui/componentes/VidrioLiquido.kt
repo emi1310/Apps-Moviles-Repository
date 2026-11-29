@@ -201,8 +201,12 @@ fun Modifier.superficieVidrio(
     hinchar: Boolean = true
 ): Modifier {
     val fondo = LocalFondoLiquido.current
+    // Con vidrio líquido el velo va más fino en tema claro (el blanco al 70%
+    // tapaba la refracción), el borde refracta más, con más separación de
+    // colores, y lo de atrás se esmerila apenas, como en el dock.
+    val velo = if (esTemaOscuro()) color else color.copy(alpha = color.alpha * 0.68f)
     val pieza = if (fondo != null && vidrioLiquidoDisponible()) {
-        piezaLiquida(fondo, fondo.capaAurora, forma, color, fuerza = 12.dp, desenfoque = 0.dp, leerVersion = false, hinchar = hinchar)
+        piezaLiquida(fondo, fondo.capaAurora, forma, velo, fuerza = 20.dp, desenfoque = 2.dp, leerVersion = false, hinchar = hinchar, dispersion = 0.22f)
     } else null
     if (pieza == null) {
         val base = this.clip(forma).background(color)
@@ -239,10 +243,11 @@ private fun piezaLiquida(
     desenfoque: Dp,
     leerVersion: Boolean,
     enPantalla: Boolean = false,
-    hinchar: Boolean = true
+    hinchar: Boolean = true,
+    dispersion: Float = 0.12f
 ): Modifier? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
-    return piezaLiquida33(fondo, capaFuente, forma, velo, fuerza, desenfoque, leerVersion, enPantalla, hinchar)
+    return piezaLiquida33(fondo, capaFuente, forma, velo, fuerza, desenfoque, leerVersion, enPantalla, hinchar, dispersion)
 }
 
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -256,7 +261,8 @@ private fun piezaLiquida33(
     desenfoque: Dp,
     leerVersion: Boolean,
     enPantalla: Boolean,
-    hinchar: Boolean
+    hinchar: Boolean,
+    dispersion: Float
 ): Modifier? {
     // Si el teléfono no pudiera compilar el shader, queda el vidrio de siempre.
     val shader = remember { runCatching { RuntimeShader(SHADER_REFRACCION) }.getOrNull() } ?: return null
@@ -307,7 +313,7 @@ private fun piezaLiquida33(
             shader.setFloatUniform("radio", radioDeEsquina(forma))
             shader.setFloatUniform("franja", min(size.minDimension / 2, (18 + 6 * presion).dp.toPx()))
             shader.setFloatUniform("fuerza", fuerza.toPx() * (1f + 0.7f * presion))
-            shader.setFloatUniform("dispersion", 0.12f)
+            shader.setFloatUniform("dispersion", dispersion)
             shader.setFloatUniform("luz", dx / largo, dy / largo)
             shader.setFloatUniform("brilloBorde", (if (oscuro) 0.16f else 0.30f) * (1f + 0.6f * presion))
             shader.setFloatUniform("sombraBorde", if (oscuro) 0.30f else 0.14f)

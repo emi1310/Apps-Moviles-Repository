@@ -18,6 +18,8 @@ sealed class Screen(val ruta: String) {
     object Estadisticas : Screen("estadisticas")
     object Horario : Screen("horario")
     object Logros : Screen("logros")
+    object Notificaciones : Screen("notificaciones")
+    object Classroom : Screen("classroom")
     object Carrera : Screen("carrera")
     object Asistencia : Screen("asistencia")
     object Finales : Screen("finales")
